@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Afiliados · OSCEARA</title>
+<style>
+  :root {
+    --negro: #07111C;
+    --cyan: #22D3EE;
+    --magenta: #F43F5E;
+    --gris: #1E293B;
+    --blanco: #F8FAFC;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--negro); color: var(--blanco);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.6;
+  }
+  a { color: var(--cyan); }
+  img { display: block; max-width: 100%; }
+
+  header {
+    padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(34,211,238,.25);
+  }
+  header .logo { font-size: 1.2rem; font-weight: 700; color: var(--cyan); }
+  header nav a { margin-left: 1.2rem; font-size: .9rem; }
+
+  main { padding: 2.5rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .hero { text-align: center; padding: 2rem 0 2.5rem; }
+  .hero h1 { font-size: 2.2rem; margin-bottom: .5rem; }
+  .hero .sub { color: #94a3b8; font-size: 1.05rem; max-width: 600px; margin: 0 auto 1.2rem; }
+  .hero .badge {
+    display: inline-block; background: rgba(244,63,94,.12); color: var(--magenta);
+    padding: .4rem 1rem; border-radius: 20px; font-size: .85rem;
+    border: 1px solid rgba(244,63,94,.4);
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.4rem; }
+  .card {
+    background: var(--gris); border: 1px solid rgba(244,63,94,.18); border-radius: 12px;
+    padding: 1.2rem; transition: transform .2s ease, border-color .2s ease;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--magenta); }
+  .card .img { height: 140px; background: rgba(244,63,94,.08); display:flex; align-items:center; justify-content:center; color:#64748b; font-size:.85rem; border-radius: 6px; margin-bottom:.8rem; }
+  .card h3 { margin-bottom:.3rem; font-size: 1.1rem; }
+  .card .desc { color: #94a3b8; font-size: .9rem; margin-bottom:.8rem; }
+  .card .meta { display:flex; justify-content: space-between; font-size:.85rem; color:#b9c2cc; }
+  .card .price { color: var(--magenta); font-weight: 700; }
+  .card .btn { display: inline-block; margin-top: .8rem; background: var(--magenta); color: #07111C; padding: .55rem 1.1rem; border-radius: 6px; font-weight: 700; font-size: .85rem; text-align:center; }
+  .card .btn:hover { background: #e11d48; }
+
+  .paso { display: flex; gap: 1rem; margin-bottom: 1rem; }
+  .paso .n { font-weight: 700; color: var(--cyan); font-size: 1.2rem; }
+  .paso .txt { font-size: .92rem; color: #cbd5e1; }
+
+  .docos {
+    background: rgba(34,211,238,.05); border: 1px solid rgba(34,211,238,.18);
+    border-radius: 10px; padding: 1.2rem 1.4rem; font-size: .92rem; color: #cbd5e1;
+  }
+  .docos h3 { color: var(--cyan); margin-bottom: .6rem; }
+  .docos ul { padding-left: 1.3rem; }
+  .docos li { margin-bottom: .4rem; }
+  .docos .fuente { font-size: .8rem; color: #64748b; font-style: italic; margin-top: .6rem; display: block; }
+
+  .aviso {
+    background: rgba(244,63,94,.06); border: 1px solid rgba(244,63,94,.25); border-radius: 10px;
+    padding: 1rem 1.2rem; font-size: .9rem; color: #fecaca;
+  }
+  .aviso strong { color: var(--magenta); }
+  .aviso .priv { font-size: .82rem; color: #94a3b8; font-style: italic; margin-top: .4rem; padding-top: .4rem; border-top: 1px dashed rgba(244,63,94,.2); }
+
+  section.bloco { margin-top: 2.5rem; padding-top: 1.8rem; border-top: 1px solid rgba(34,211,238,.1); }
+  h2 { font-size: 1.4rem; margin-bottom: 1rem; }
+
+  footer { padding: 2rem; text-align: center; font-size: .85rem; color: #64748b; border-top: 1px solid rgba(34,211,238,.12); }
+
+  .verde { color: var(--cyan); font-weight: 700; }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+  .grupo { display: flex; flex-direction: column; }
+  .grupo label { font-size: .85rem; color: #94a3b8; margin-bottom: .4rem; }
+  .grupo .grupo-title { font-size: .85rem; font-weight: 700; color: var(--cyan); letter-spacing: .5px; margin-bottom: .6rem; text-transform: uppercase; }
+  .grupo input, .grupo select, .grupo textarea {
+    background: #0b1620; color: #fff; border: 1px solid rgba(34,211,238,.25);
+    border-radius: 6px; padding: .6rem .8rem; font-size: .95rem; width: 100%; font-family: inherit; transition: border-color .15s;
+  }
+  .grupo input:focus, .grupo select:focus, .grupo textarea:focus { outline: 2px solid rgba(34,211,238,.6); border-color: var(--cyan); }
+  .grupo .opc { color: #64748b; font-size: .8rem; }
+
+  .form-check { display: flex; flex-direction: column; gap: .6rem; margin-top: 1rem; }
+  .chk { display: flex; align-items: center; gap: .6rem; font-size: .92rem; color: #cbd5e1; cursor: pointer; }
+  .chk input { width: auto; }
+  .form-botones { display: flex; gap: 1rem; margin-top: 1.2rem; }
+  .btn-cta { background: var(--magenta); color: #07111C; padding: .7rem 1.4rem; border-radius: 6px; font-weight: 700; font-size: .95rem; }
+  .btn-cancel { background: transparent; color: #94a3b8; border: 1px solid rgba(34,211,238,.25); padding: .7rem 1.2rem; border-radius: 6px; font-size: .9rem; }
+  .estado-mensaje { margin-top: 1rem; font-size: .95rem; color: var(--cyan); }
+
+  @media (max-width: 600px) {
+    header { flex-wrap: wrap; gap: .8rem; }
+    main { padding: 1.5rem 1rem; }
+    .hero h1 { font-size: 1.6rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Rem & Santiago · OSCEARA</div>
+  <nav>
+    <a href="#beneficios">Beneficios</a>
+    <a href="#pasos">Pasos</a>
+    <a href="#documents">Documentos</a>
+    <a href="#afiliados">Afiliados</a>
+    <a href="#aviso">Aviso</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Solicitud de Ingreso · OSCEARA</h1>
+    <p class="sub">
+      Forma digital de afiliación. Completá los datos y guardá la solicitud.
+      Todos los campos marcados con <b style="color:#fecaca">*</b> son obligatorios.
+    </p>
+    <span class="badge">Solicitud digital · OSCEARA</span>
+  </section>
+
+  <section id="beneficios" class="bloco">
+    <h2>Lo que incluye tu afiliación</h2>
+    <div class="grid">
+      <article class="card">
+        <div class="img">Consultas</div>
+        <h3>Consultas médicas</h3>
+        <p class="desc">Especialidades básicas (medicina general, pediatría, oftalmología, ginecología).</p>
+        <div class="meta"><span>Desde 0%</span><span class="price">sin cobro</span></div>
+        <a class="btn" href="#afiliados">Ir al enlace de afiliado</a>
+      </article>
+      <article class="card">
+        <div class="img">Farmacia</div>
+        <h3>Farmacia al 70%</h3>
+        <p class="desc">Descuento de 70% en medicamentos para afiliados.</p>
+        <div class="meta"><span>Hasta 70%</span><span class="price">$ 1.200</span></div>
+        <a class="btn" href="#afiliados">Ir al enlace de afiliado</a>
+      </article>
+      <article class="card">
+        <div class="img">Hospitales</div>
+        <h3>Hospitalización y cirugías</h3>
+        <p class="desc">Cobertura de sala, quirófanos, enfermería y postoperatorio en internación.</p>
+        <div class="meta"><span>Desde 0%</span><span class="price">sin cobro</span></div>
+        <a class="btn" href="#afiliados">Ir al enlace de afiliado</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="pasos" class="bloco">
+    <h2>Cómo se inscribe</h2>
+    <div class="paso"><div class="n">1</div><div class="txt">Completa la <span class="verde">Solicitud de Asociación</span> con los datos del titular y de los miembros del hogar. Solo los familiares que cuenten con CUIL y Código ANSES pueden ser incorporados, por ley.</div></div>
+    <div class="paso"><div class="n">2</div><div class="txt">Rellena la <span class="verde">Declaración Jurada de Salud</span>: patologías pregresivas, cirugías, tratamientos y estado de los familiares.</div></div>
+    <div class="paso"><div class="n">3</div><div class="txt">Establece el plan de monotributo (o incluye a los familiares) y firma. La obra social se activa y te llega la cobertura junto con la carpeta de tu historia clínica.</div></div>
+  </section>
+
+  <section id="documents" class="bloco">
+    <h2>Documentos que necesitás entregar</h2>
+    <div class="docos">
+      <h3>Paquete de inscripción</h3>
+      <ul>
+        <li>Fotocopia del DNI / CUIT de cada titular.</li>
+        <li>Solicitud de asociación con los datos del grupo familiar.</li>
+        <li>Declaración jurada de salud (antecedentes y salud del grupo familiar).</li>
+        <li>Plan de monotributo (si corresponde) y datos del domicilio real.</li>
+        <li>Cuotas y pagos vigentes, certificación de estudios y laboratorios del último año.</li>
+      </ul>
+      <span class="fuente">Guárdalos en una carpeta secreta y no los compartas con terceros.</span>
+    </div>
+  </section>
+
+  <section id="afiliados" class="bloco">
+    <h2>Afiliados · Solicitud de Ingreso</h2>
+    <p>Formulario digital de afiliación. Completá los campos y guardá la solicitud.</p>
+    <form id="solicitud-form" novalidate>
+      <!-- Datos del titular -->
+      <div class="grupo">
+        <span class="grupo-title">Datos del titular</span>
+        <div class="form-grid">
+          <div class="grupo"><label for="apellido">Apellido y nombre *</label><input id="apellido" name="apellido" type="text" required placeholder="Apellido y nombre"></div>
+          <div class="grupo"><label for="dn">Tipo de coc / n° *</label><input id="dn" name="dn" type="text" required placeholder="DNI / CUIT / CUIL / otro"></div>
+          <div class="grupo"><label for="fech">Fecha de nacimiento *</label><input id="fech" name="fech" type="date" required></div>
+          <div class="grupo"><label for="sex">Sexo *</label><select id="sex" name="sex" required><option value="">Seleccione...</option><option value="f">Femenino</option><option value="m">Masculino</option><option value="o">Otro / no declara</option></select></div>
+          <div class="grupo"><label for="nat">Nacionalidad *</label><input id="nat" name="nat" type="text" required placeholder="Nacionalidad"></div>
+          <div class="grupo"><label for="est">Estado civil *</label><select id="est" name="est" required><option value="">Seleccione...</option><option value="s">Soltero/a</option><option value="c">Casado/a</option><option value="v">Viudo/a</option><option value="d">Divorciado/a</option><option value="o">Otro</option></select></div>
+          <div class="grupo"><label for="tel">Teléfono / contacto *</label><input id="tel" name="tel" type="tel" required placeholder="(011) 5555-5555"></div>
+        </div>
+      </div>
+
+      <!-- Domicilio real -->
+      <div class="grupo">
+        <span class="grupo-title">Domicilio real</span>
+        <div class="form-grid">
+          <div class="grupo"><label for="calle">Calle *</label><input id="calle" name="calle" type="text" required placeholder="Av. Siempre Viva 123"></div>
+          <div class="grupo"><label for="n2">N° *</label><input id="n2" name="n2" type="text" required placeholder="123"></div>
+          <div class="grupo"><label for="piso">Piso (opcional)</label><input id="piso" name="piso" type="text" placeholder="Piso"></div>
+          <div class="grupo"><label for="dto">Dto. (opcional)</label><input id="dto" name="dto" type="text" placeholder="Dto."></div>
+          <div class="grupo"><label for="ent">Entre calles (opcional)</label><input id="ent" name="ent" type="text" placeholder="Entre calle A y B"></div>
+          <div class="grupo"><label for="locd">Localidad *</label><input id="locd" name="locd" type="text" required placeholder="Localidad"></div>
+          <div class="grupo"><label for="partd">Partido *</label><input id="partd" name="partd" type="text" required placeholder="Partido"></div>
+          <div class="grupo"><label for="cpd">C.P. *</label><input id="cpd" name="cpd" type="text" required placeholder="C.P."></div>
+          <div class="grupo"><label for="provd">Provincia *</label><input id="provd" name="provd" type="text" required placeholder="Provincia"></div>
+        </div>
+      </div>
+
+      <!-- Lugar de trabajo -->
+      <div class="grupo">
+        <span class="grupo-title">Lugar de trabajo</span>
+        <div class="form-grid">
+          <div class="grupo"><label for="emp">Razón social / nombre de la empresa *</label><input id="emp" name="emp" type="text" required placeholder="Empresa OSCEARA"></div>
+          <div class="grupo"><label for="cuit">CUIT *</label><input id="cuit" name="cuit" type="text" required placeholder="20-XXXXXXX-X"></div>
+          <div class="grupo"><label for="muni">Municipio / comité *</label><input id="muni" name="muni" type="text" required placeholder="Municipio"></div>
+          <div class="grupo"><label for="locw">Localidad *</label><input id="locw" name="locw" type="text" required placeholder="Localidad"></div>
+          <div class="grupo"><label for="cpw">C.P. *</label><input id="cpw" name="cpw" type="text" required placeholder="C.P."></div>
+          <div class="grupo"><label for="partw">Partido *</label><input id="partw" name="partw" type="text" required placeholder="Partido"></div>
+          <div class="grupo"><label for="provw">Provincia *</label><input id="provw" name="provw" type="text" required placeholder="Provincia"></div>
+          <div class="grupo"><label for="telw">Teléfono *</label><input id="telw" name="telw" type="tel" required placeholder="(011) 5555-5555"></div>
+        </div>
+      </div>
+
+      <!-- Padrastro -->
+      <div class="grupo">
+        <span class="grupo-title">Padrastro/a</span>
+        <div class="form-grid">
+          <div class="grupo"><label for="pad_ap">Apellido y nombre</label><input id="pad_ap" name="pad_ap" type="text" placeholder="Apellido y nombre"></div>
+          <div class="grupo"><label for="edad">Edad</label><input id="edad" name="edad" type="number" min="0" max="130" placeholder="Edad"></div>
+          <div class="grupo"><label for="cuil">N° de cuil</label><input id="cuil" name="cuil" type="text" placeholder="20-XXXXXXX-X"></div>
+          <div class="grupo"><label for="fechpad">Fecha de nacimiento</label><input id="fechpad" name="fechpad" type="date" placeholder="Fecha de nacimiento"></div>
+        </div>
+      </div>
+
+      <div class="form-check">
+        <label class="chk"><input type="checkbox" required><span>Confirmo que los datos son reales y son los datos de mi cuenta / de la empresa.</span></label>
+        <label class="chk"><input type="checkbox" required><span>Acepto la recopilación y el uso de mis datos personales, y el aviso de afiliado.</span></label>
+      </div>
+      <div class="form-botones">
+        <button type="submit" class="btn-cta">Guardar solicitud</button>
+        <button type="reset" class="btn-cancel">Limpiar</button>
+      </div>
+      <p id="estado-mensaje" class="estado-mensaje" role="status"></p>
+    </form>
+  </section>
+
+  <section id="aviso" class="aviso">
+    <strong>Aviso de afiliado:</strong> Este sitio lo administra Rem & Santiago y puede recibir una
+    comisión por cada afiliación que realicen a través de los enlaces que aquí se muestran.
+    No garantizamos la cobertura total de ningún plan; la información presentada es orientativa.
+    Las prestaciones, centros de salud habilitados, tiempos de resolución y condiciones de la
+    obra social están sujetas a los términos de la convención (obra social de la Cámara de
+    Empresarios de Agencias de Remises de Argentina, RNOS: 0-0280-8). La afiliación final
+    queda sujeta a la verificación de la solicitud y de la declaración de salud y a la aprobación
+    del prestador.
+    <span class="priv">Datos personales: la información que entregás en los formularios es privada y se
+      usa exclusivamente para el expediente de afiliación. No la compartimos con terceros sin tu
+      consentimiento explícito.</span>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 Rem & Santiago · Educación sanitaria y planificación familiar</p>
+</footer>
+
+<script>
+(function(){
+  const f = document.getElementById('solicitud-form');
+  if (!f) return;
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    const req = [];
+    f.querySelectorAll('input[type=checkbox]:not(:checked), input[type=radio]:not(:checked)').forEach((el) => req.push(el));
+    f.querySelectorAll('select[required]').forEach((sel) => { if (!sel.value) req.push(sel); });
+    f.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=file]):not([type=image])[required]')
+      .forEach((el) => { if (!el.value.trim()) req.push(el); });
+    if (req.length) {
+      const msg = document.createElement('p');
+      msg.className = 'estado-mensaje';
+      msg.style.color = 'var(--magenta)';
+      msg.style.marginTop = '1rem';
+      const requeridos = req.map((r) => r.tagName === 'SELECT' ? r.name + ' sin opción' : r.name + ' sin completar');
+      msg.innerHTML = 'Completá los campos requeridos: ' + requeridos.join(', ') + '.';
+      f.appendChild(msg);
+      req[0].focus();
+      return;
+    }
+    const datos = {
+      apellido: f.apellido.value.trim(),
+      dn: f.dn.value.trim(),
+      fech: f.fech.value,
+      sex: f.sex.value,
+      nat: f.nat.value.trim(),
+      est: f.est.value,
+      tel: f.tel.value.trim(),
+      calle: f.calle.value.trim(),
+      n2: f.n2.value.trim(),
+      piso: f.piso.value.trim(),
+      dto: f.dto.value.trim(),
+      ent: f.ent.value.trim(),
+      locd: f.locd.value.trim(),
+      partd: f.partd.value.trim(),
+      cpd: f.cpd.value.trim(),
+      provd: f.provd.value.trim(),
+      emp: f.emp.value.trim(),
+      cuit: f.cuit.value.trim(),
+      muni: f.muni.value.trim(),
+      locw: f.locw.value.trim(),
+      cpw: f.cpw.value.trim(),
+      partw: f.partw.value.trim(),
+      provw: f.provw.value.trim(),
+      telw: f.telw.value.trim(),
+      pad_ap: f.pad_ap.value.trim(),
+      edad: f.edad.value.trim(),
+      cuil: f.cuil.value.trim(),
+      fechpad: f.fechpad.value
+    };
+    const ok = Object.entries(datos).filter(([k,v]) => v);
+    const estado = 'Enviado · ' + new Date().toLocaleString('es-AR');
+    const msg = document.getElementById('estado-mensaje');
+    msg.innerHTML = '<span class="verde">✅ Solicitud guardada correctamente.</span>' +
+      '<p><b>Datos capturados:</b></p><ul>' +
+      ok.map(([k,v]) => '<li><b>'+k+':</b> '+v+'</li>').join('') +
+      '<li><b>Estado:</b> '+estado+'</li></ul>';
+    msg.className = 'estado-mensaje';
+    f.reset();
+  });
+})();
+</script>
+</body>
+</html>
