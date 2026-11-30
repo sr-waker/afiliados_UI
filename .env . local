@@ -1,0 +1,13 @@
+# --- Frontend (Next.js -> Supabase API REST) ---
+NEXT_PUBLIC_SUPABASE_URL="https://metdeabubziekmaooyzi.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="sb_publishable_7rhBkvvnYi-ZRh-JutNrMA_GN0PXuu6"
+
+# --- Backend / Scripts de administración (Python -> Postgres Pooler IPv4) ---
+SUPABASE_DB_URL="postgresql://postgres.metdeabubziekmaooyzi:[UpGkiAB5Tj9mxBMNvvVU]@aws-1-us-east-2.pooler.supabase.com:6543/postgres"
+
+# --- Vercel CLI / API (Opcional para despliegues por terminal) ---
+VERCEL_TOKEN="[TU_NUEVO_TOKEN_VERCEL]"
+SUPABASE_URL=https://metdeabubziekmaooyzi.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_7rhBkvvnYi-ZRh-JutNrMA_GN0PXuu6
+SUPABASE_SECRET_KEY=sb_secret_sl5RSP-uHQysbrfQ5duOlg_zuQ2V9Ib
+SUPABASE_JWKS_URL=https://metdeabubziekmaooyzi.supabase.co/auth/v1/.well-known/jwks.json
