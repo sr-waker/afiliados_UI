@@ -254,6 +254,7 @@ export default function CapturaDatosPersonales() {
         dni_nro: numeroDocumento.trim(),
         dni: numeroDocumento.trim(),
         tipo_documento: tipoDocumento || 'dni',
+        nacionalidad: nacionalidad.trim() || 'Argentina',
         fecha_nacimiento: fechaNacimiento || null,
         sexo: sexo,
         estado_civil: estadoCivil || null,
