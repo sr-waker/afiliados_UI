@@ -1,13 +1,17 @@
 import { createClient } from '@supabase/supabase-js';
 
 // Configuración de Supabase para el entorno de producción (Vercel)
-// Solo se usan variables de entorno públicas del cliente
-const supabaseUrl =
-  process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
-  'https://placeholder.supabase.co';
-const supabaseAnonKey =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
-  'sb_publishable_7rhBkvvnYi-ZRh-JutNrMA_GN0PXuu6';
+// Usa variables de entorno si estan definidas, sino usa el dominio real de Supabase
+function getSupabaseConfig(key: string, fallback: string): string {
+  const value = process.env[key];
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : fallback;
+}
+
+// Dominio real del proyecto Supabase (usado como fallback si no hay variables de entorno)
+const SUPABASE_PROJECT_URL = 'https://metdeabubziekmaooyzi.supabase.co';
+
+const supabaseUrl = getSupabaseConfig('NEXT_PUBLIC_SUPABASE_URL', SUPABASE_PROJECT_URL);
+const supabaseAnonKey = getSupabaseConfig('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'sb_publishable_7rhBkvvnYi-ZRh-JutNrMA_GN0PXuu6');
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
