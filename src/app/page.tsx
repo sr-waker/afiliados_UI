@@ -3,11 +3,10 @@
 import { useState, useEffect } from 'react';
 import { generarFichaNumero, generarExpedienteNumero } from '@/lib/ids';
 import { validarTitular, esDocumentoValido } from '@/lib/validators';
-import { guardarTitular } from '@/lib/firebase';
+import { supabase } from '@/lib/supabase';
 import type {
   Familiar,
   Parentesco,
-  RegistroTitular,
   Sexo,
   TipoDocumento,
 } from '@/lib/types';
@@ -215,73 +214,73 @@ export default function CapturaDatosPersonales() {
     return true;
   };
 
-  // Guardado de la ficha en Firebase
+  // Guardado de la ficha en Supabase (antes Firebase)
   const manejarGuardar = async () => {
     if (!validarYMostrar()) return;
 
     setGuardando(true);
     setMensajes([]);
     try {
-      const registro: RegistroTitular = {
-        fichaNumero: fichaNumero ?? '',
-        expedienteNumero: expedienteNumero ?? '',
-        fechaRegistro: fechaRegistro ?? new Date().toISOString().slice(0, 10),
-        apellidoNombre,
-        fechaNacimiento,
-        tipoDocumento,
-        numeroDocumento,
-        sexo,
-        nacionalidad,
-        estadoCivil,
-        telefono1,
-        telefono2,
-        domicilioReal: {
-          calle: domRealCalle,
-          numero: domRealNumero,
-          piso: domRealPiso,
-          dto: domRealDto,
-          entreCalles: domRealEntre,
-          localidad: domRealLocalidad,
-          cp: domRealCp,
-          partido: domRealPartido,
-          provincia: domRealProvincia,
-        },
-        domicilioLocal: {
-          calle: domLocalCalle,
-          numero: domLocalNumero,
-          piso: domLocalPiso,
-          dto: domLocalDto,
-          entreCalles: domLocalEntre,
-          localidad: domLocalLocalidad,
-          cp: domLocalCp,
-          partido: domLocalPartido,
-          provincia: domLocalProvincia,
-        },
-        familiares,
-        estado: 'guardado',
-        camposFaltantes: [],
-        observaciones,
-        lugarTrabajo,
-        cuit,
-        temporal: {},
+      const payload = {
+        apellido_nombre: apellidoNombre.trim(),
+        dni_nro: numeroDocumento.trim(),
+        fecha_nacimiento: fechaNacimiento || null,
+        sexo: sexo,
+        estado_civil: estadoCivil || null,
+        telefono: telefono1.trim() || null,
+        cuit_empresa: cuit.trim() || null,
+        razon_social: lugarTrabajo.trim() || null,
+        calle: domRealCalle.trim(),
+        numero: domRealNumero.trim() || null,
+        piso: domRealPiso.trim() || null,
+        depto: domRealDto.trim() || null,
+        entre_calles: domRealEntre.trim() || null,
+        localidad: domRealLocalidad.trim(),
+        partido: domRealPartido.trim(),
+        provincia: domRealProvincia,
+        cp: domRealCp.trim(),
+        municipio: '', // no se captura
+        localidad_empresa: '', // no se captura
+        cp_empresa: '', // no se captura
+        partido_empresa: '', // no se captura
+        provincia_empresa: '', // no se captura
+        telefono_empresa: '', // no se captura
+        pad_apellido_nombre: familiares.find(f => f.apellidoNombre.trim())?.apellidoNombre || null,
+        pad_edad: familiares.find(f => f.apellidoNombre.trim())?.edad ? Number(familiares.find(f => f.apellidoNombre.trim())?.edad) : null,
+        pad_cuil: familiares.find(f => f.apellidoNombre.trim())?.cuil || null,
+        pad_fecha_nacimiento: familiares.find(f => f.apellidoNombre.trim())?.fechaNacimiento || null,
+        estado: 'PROCESO',
+        created_at: new Date().toISOString(),
+        actualizado: new Date().toISOString(),
+        actualizado_por: null,
       };
 
-      const resultado = await guardarTitular(registro);
-      if (resultado.ok) {
-        setMensajes([
-          {
-            type: 'info',
-            text: `Ficha guardada exitosamente (Id: ${resultado.id}).`,
-          },
-        ]);
-      } else {
+      const { data, error } = await supabase
+        .from('afiliados')
+        .insert([payload])
+        .select('id, nombre, dni, estado')
+        .single();
+
+      if (error) {
+        console.error('Error Supabase:', error);
         setMensajes([
           {
             type: 'error',
-            text: `Error al guardar: ${resultado.error}`,
+            text: `Error al guardar en Supabase: ${error.message}`,
           },
         ]);
+        return;
       }
+
+      const nroFicha = data?.numero_ficha ?? null;
+      setMensajes([
+        {
+          type: 'info',
+          text: `Ficha guardada en la base de datos${nroFicha ? ` · N.º de ficha asignado: #${nroFicha}` : ''}.`,
+        },
+      ]);
+
+      await cargarAfiliados();
     } catch (err) {
       setMensajes([
         {
