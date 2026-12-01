@@ -253,6 +253,7 @@ export default function CapturaDatosPersonales() {
         apellido_nombre: apellidoNombre.trim(),
         dni_nro: numeroDocumento.trim(),
         dni: numeroDocumento.trim(),
+        tipo_documento: tipoDocumento || 'dni',
         fecha_nacimiento: fechaNacimiento || null,
         sexo: sexo,
         estado_civil: estadoCivil || null,
