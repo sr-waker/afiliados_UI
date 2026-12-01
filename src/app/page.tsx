@@ -115,18 +115,46 @@ export default function CapturaDatosPersonales() {
 
   const [mensajes, setMensajes] = useState<{ type: 'error' | 'warning' | 'info'; text: string }[]>([]);
   const [guardando, setGuardando] = useState(false);
+  const [afiliados, setAfiliados] = useState<any[]>([]);
+  const [fichaNumero, setFichaNumero] = useState<string | null>(null);
+  const [expedienteNumero, setExpedienteNumero] = useState<string | null>(null);
+  const [fechaRegistro, setFechaRegistro] = useState<string | null>(null);
+
+  // Carga la lista de afiliados registrados (se usan en la sección de resumen / historial)
+  const cargarAfiliados = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('afiliados')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) {
+        console.error('Error al cargar afiliados:', error);
+        return;
+      }
+      setAfiliados(data || []);
+      if (data && data.length > 0) {
+        const ultimo = data[0];
+        setFichaNumero(ultimo.numero_ficha ?? null);
+        setExpedienteNumero(ultimo.expediente_nro ?? null);
+        setFechaRegistro(ultimo.created_at ? new Date(ultimo.created_at).toLocaleDateString('es-AR') : null);
+      }
+    } catch (err) {
+      console.error('Error inesperado al cargar afiliados:', err);
+    }
+  };
+
+  useEffect(() => {
+    cargarAfiliados();
+  }, []);
 
   // Indicador de que el cliente (navegador) ya está listo para
   // calcular fechas y números. El servidor no puede usar `new Date()`
   // durante el prerender de Next.js sin lanzar un error.
   const [clientReady, setClientReady] = useState(false);
-  const [fichaNumero, setFichaNumero] = useState<string | null>(null);
-  const [expedienteNumero, setExpedienteNumero] = useState<string | null>(null);
-  const [fechaRegistro, setFechaRegistro] = useState<string | null>(null);
 
   useEffect(() => {
     setClientReady(true);
-    // Generar ficha y expediente una sola vez, al montar el cliente.
+    // Generar ficha y expediente una vez, al montar el cliente.
     setFichaNumero(generarFichaNumero());
     setExpedienteNumero(generarExpedienteNumero());
     setFechaRegistro(new Date().toISOString().slice(0, 10));
@@ -258,7 +286,7 @@ export default function CapturaDatosPersonales() {
       const { data, error } = await supabase
         .from('afiliados')
         .insert([payload])
-        .select('id, nombre, dni, estado')
+        .select('id, numero_ficha, nombre, dni, estado')
         .single();
 
       if (error) {
