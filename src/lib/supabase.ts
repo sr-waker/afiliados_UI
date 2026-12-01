@@ -2,8 +2,12 @@ import { createClient } from '@supabase/supabase-js';
 
 // Configuración de Supabase para el entorno de producción (Vercel)
 // Solo se usan variables de entorno públicas del cliente
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://metdeabubziekmaooyzi.supabase.co';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_7rhBkvvnYi-ZRh-JutNrMA_GN0PXuu6';
+const supabaseUrl =
+  process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
+  'https://placeholder.supabase.co';
+const supabaseAnonKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+  'sb_publishable_7rhBkvvnYi-ZRh-JutNrMA_GN0PXuu6';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
