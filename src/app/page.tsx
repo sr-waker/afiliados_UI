@@ -263,6 +263,7 @@ export default function CapturaDatosPersonales() {
         cuit_empresa: cuit.trim() || '00-00000000-0',
         lugar_trabajo: lugarTrabajo.trim() || 'No especificado',
         razon_social: lugarTrabajo.trim() || null,
+        observaciones: observaciones.trim() || null,
         calle: domRealCalle.trim(),
         numero: domRealNumero.trim() || null,
         piso: domRealPiso.trim() || null,
