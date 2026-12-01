@@ -268,7 +268,7 @@ export default function CapturaDatosPersonales() {
         piso: domRealPiso.trim() || null,
         depto: domRealDto.trim() || null,
         entre_calles: domRealEntre.trim() || null,
-        localidad: domRealLocalidad.trim(),
+        localidad: domRealLocalidad.trim() || null,
         partido: domRealPartido.trim(),
         provincia: domRealProvincia,
         cp: domRealCp.trim(),
