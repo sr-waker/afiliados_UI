@@ -252,6 +252,7 @@ export default function CapturaDatosPersonales() {
       const payload = {
         apellido_nombre: apellidoNombre.trim(),
         dni_nro: numeroDocumento.trim(),
+        dni: numeroDocumento.trim(),
         fecha_nacimiento: fechaNacimiento || null,
         sexo: sexo,
         estado_civil: estadoCivil || null,
