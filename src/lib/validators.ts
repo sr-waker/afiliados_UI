@@ -15,7 +15,6 @@ const CAMPOS_OBLIGATORIOS_PERSONALES = [
 const CAMPOS_OBLIGATORIOS_DOMICILIO = [
   { label: 'Calle (domicilio real)', key: 'domicilioReal.calle' },
   { label: 'Código postal (domicilio real)', key: 'domicilioReal.cp' },
-  { label: 'Localidad (domicilio real)', key: 'domicilioReal.localidad' },
   { label: 'Provincia (domicilio real)', key: 'domicilioReal.provincia' },
   { label: 'Calle (domicilio local)', key: 'domicilioLocal.calle' },
   { label: 'Código postal (domicilio local)', key: 'domicilioLocal.cp' },
