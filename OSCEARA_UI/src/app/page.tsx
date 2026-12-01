@@ -1,18 +1,29 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { generarFichaNumero, generarExpedienteNumero } from '@/lib/ids';
 import { validarTitular, esDocumentoValido } from '@/lib/validators';
-import { guardarTitular } from '@/lib/firebase';
+import { supabase } from '@/lib/supabase';
 import type {
   Familiar,
   Parentesco,
-  RegistroTitular,
   Sexo,
   TipoDocumento,
 } from '@/lib/types';
 
-// Listados que se usan en el formulario
+type AfiliadoRow = {
+  id: string;
+  numero_ficha: number | null;
+  nombre: string;
+  dni: string;
+  estado: string | null;
+  telefono: string | null;
+  cuit: string | null;
+  lugar_trabajo: string | null;
+  created_at: string | null;
+  datos_completos: Record<string, unknown> | null;
+};
+
 const TIPOS_DOCUMENTO: { value: TipoDocumento; label: string }[] = [
   { value: 'dni', label: 'DNI' },
   { value: 'cuit', label: 'CUIT' },
@@ -91,7 +102,7 @@ export default function CapturaDatosPersonales() {
   const [domRealLocalidad, setDomRealLocalidad] = useState('');
   const [domRealCp, setDomRealCp] = useState('');
   const [domRealPartido, setDomRealPartido] = useState('');
-  const [domRealProvincia, setDomRealProvincia] = useState('');
+  const [domRealProvincia, setDomRealProvincia] = useState('Buenos Aires');
 
   const [domLocalCalle, setDomLocalCalle] = useState('');
   const [domLocalNumero, setDomLocalNumero] = useState('');
@@ -101,39 +112,57 @@ export default function CapturaDatosPersonales() {
   const [domLocalLocalidad, setDomLocalLocalidad] = useState('');
   const [domLocalCp, setDomLocalCp] = useState('');
   const [domLocalPartido, setDomLocalPartido] = useState('');
-  const [domLocalProvincia, setDomLocalProvincia] = useState('');
+  const [domLocalProvincia, setDomLocalProvincia] = useState('Buenos Aires');
 
   // Familiares
   const [familiares, setFamiliares] = useState<Familiar[]>([]);
 
   useEffect(() => {
-    const tmp: Familiar[] = [
+    setFamiliares([
       { id: crypto.randomUUID(), parentesco: 'cónyuge', apellidoNombre: '', edad: '', cuil: '', fechaNacimiento: '', telefono: '' },
       { id: crypto.randomUUID(), parentesco: 'hijo/a', apellidoNombre: '', edad: '', cuil: '', fechaNacimiento: '', telefono: '' },
-    ];
-    setFamiliares(tmp);
+    ]);
   }, []);
 
   const [mensajes, setMensajes] = useState<{ type: 'error' | 'warning' | 'info'; text: string }[]>([]);
   const [guardando, setGuardando] = useState(false);
 
-  // Indicador de que el cliente (navegador) ya está listo para
-  // calcular fechas y números. El servidor no puede usar `new Date()`
-  // durante el prerender de Next.js sin lanzar un error.
-  const [clientReady, setClientReady] = useState(false);
   const [fichaNumero, setFichaNumero] = useState<string | null>(null);
   const [expedienteNumero, setExpedienteNumero] = useState<string | null>(null);
   const [fechaRegistro, setFechaRegistro] = useState<string | null>(null);
+  const [fichaAsignadaDb, setFichaAsignadaDb] = useState<number | null>(null);
+
+  // Listado de afiliados para #afiliados
+  const [afiliados, setAfiliados] = useState<AfiliadoRow[]>([]);
+  const [cargandoLista, setCargandoLista] = useState(false);
+  const [busqueda, setBusqueda] = useState('');
 
   useEffect(() => {
-    setClientReady(true);
-    // Generar ficha y expediente una sola vez, al montar el cliente.
     setFichaNumero(generarFichaNumero());
     setExpedienteNumero(generarExpedienteNumero());
     setFechaRegistro(new Date().toISOString().slice(0, 10));
   }, []);
 
-  // Control de filas de familiares
+  const cargarAfiliados = useCallback(async () => {
+    setCargandoLista(true);
+    try {
+      const { data, error } = await supabase
+        .from('afiliados')
+        .select('id, numero_ficha, nombre, dni, estado, telefono, cuit, lugar_trabajo, created_at, datos_completos')
+        .order('numero_ficha', { ascending: false });
+
+      if (!error && data) {
+        setAfiliados(data as AfiliadoRow[]);
+      }
+    } finally {
+      setCargandoLista(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    cargarAfiliados();
+  }, [cargarAfiliados]);
+
   const agregarFamiliar = () => {
     setFamiliares((prev) => [
       ...prev,
@@ -157,7 +186,6 @@ export default function CapturaDatosPersonales() {
     );
   };
 
-  // Validación al intentar guardar
   const validarYMostrar = (): boolean => {
     const faltantes = validarTitular({
       apellidoNombre,
@@ -195,13 +223,12 @@ export default function CapturaDatosPersonales() {
       setMensajes([
         {
           type: 'warning',
-          text: `Complete los campos que faltan (en naranja): ${faltantes.join(', ')}.`,
+          text: `Complete los campos que faltan: ${faltantes.join(', ')}.`,
         },
       ]);
       return false;
     }
 
-    // Validación de documento
     if (!esDocumentoValido(tipoDocumento, numeroDocumento)) {
       setMensajes([
         {
@@ -215,73 +242,82 @@ export default function CapturaDatosPersonales() {
     return true;
   };
 
-  // Guardado de la ficha en Firebase
   const manejarGuardar = async () => {
     if (!validarYMostrar()) return;
 
     setGuardando(true);
     setMensajes([]);
     try {
-      const registro: RegistroTitular = {
-        fichaNumero: fichaNumero ?? '',
-        expedienteNumero: expedienteNumero ?? '',
-        fechaRegistro: fechaRegistro ?? new Date().toISOString().slice(0, 10),
-        apellidoNombre,
-        fechaNacimiento,
-        tipoDocumento,
-        numeroDocumento,
+      const payload = {
+        nombre: apellidoNombre.trim(),
+        dni: numeroDocumento.trim(),
+        estado: 'ACTIVO',
+        fecha_nacimiento: fechaNacimiento || null,
+        tipo_documento: tipoDocumento,
         sexo,
-        nacionalidad,
-        estadoCivil,
-        telefono1,
-        telefono2,
-        domicilioReal: {
-          calle: domRealCalle,
-          numero: domRealNumero,
-          piso: domRealPiso,
-          dto: domRealDto,
-          entreCalles: domRealEntre,
-          localidad: domRealLocalidad,
-          cp: domRealCp,
-          partido: domRealPartido,
-          provincia: domRealProvincia,
+        nacionalidad: nacionalidad.trim() || null,
+        estado_civil: estadoCivil || null,
+        telefono: telefono1.trim() || null,
+        cuit: cuit.trim() || null,
+        lugar_trabajo: lugarTrabajo.trim() || null,
+        observaciones: observaciones.trim() || null,
+        datos_completos: {
+          fichaCodigo: fichaNumero,
+          expedienteNumero,
+          fechaRegistro: fechaRegistro ?? new Date().toISOString().slice(0, 10),
+          telefono2,
+          domicilioReal: {
+            calle: domRealCalle,
+            numero: domRealNumero,
+            piso: domRealPiso,
+            dto: domRealDto,
+            entreCalles: domRealEntre,
+            localidad: domRealLocalidad,
+            cp: domRealCp,
+            partido: domRealPartido,
+            provincia: domRealProvincia,
+          },
+          domicilioLocal: {
+            calle: domLocalCalle,
+            numero: domLocalNumero,
+            piso: domLocalPiso,
+            dto: domLocalDto,
+            entreCalles: domLocalEntre,
+            localidad: domLocalLocalidad,
+            cp: domLocalCp,
+            partido: domLocalPartido,
+            provincia: domLocalProvincia,
+          },
+          familiares,
         },
-        domicilioLocal: {
-          calle: domLocalCalle,
-          numero: domLocalNumero,
-          piso: domLocalPiso,
-          dto: domLocalDto,
-          entreCalles: domLocalEntre,
-          localidad: domLocalLocalidad,
-          cp: domLocalCp,
-          partido: domLocalPartido,
-          provincia: domLocalProvincia,
-        },
-        familiares,
-        estado: 'guardado',
-        camposFaltantes: [],
-        observaciones,
-        lugarTrabajo,
-        cuit,
-        temporal: {},
       };
 
-      const resultado = await guardarTitular(registro);
-      if (resultado.ok) {
-        setMensajes([
-          {
-            type: 'info',
-            text: `Ficha guardada exitosamente (Id: ${resultado.id}).`,
-          },
-        ]);
-      } else {
+      const { data, error } = await supabase
+        .from('afiliados')
+        .insert([payload])
+        .select('id, numero_ficha')
+        .single();
+
+      if (error) {
         setMensajes([
           {
             type: 'error',
-            text: `Error al guardar: ${resultado.error}`,
+            text: `Error al guardar en Supabase: ${error.message}`,
           },
         ]);
+        return;
       }
+
+      const nroFicha = data?.numero_ficha ?? null;
+      setFichaAsignadaDb(nroFicha);
+      setMensajes([
+        {
+          type: 'info',
+          text: `Ficha guardada en la base de datos${nroFicha ? ` · N.º de ficha asignado: #${nroFicha}` : ''}.`,
+        },
+      ]);
+
+      await cargarAfiliados();
     } catch (err) {
       setMensajes([
         {
@@ -293,6 +329,17 @@ export default function CapturaDatosPersonales() {
       setGuardando(false);
     }
   };
+
+  const afiliadosFiltrados = afiliados.filter((item) => {
+    const q = busqueda.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (item.nombre || '').toLowerCase().includes(q) ||
+      (item.dni || '').toLowerCase().includes(q) ||
+      String(item.numero_ficha ?? '').includes(q) ||
+      (item.telefono || '').toLowerCase().includes(q)
+    );
+  });
 
   return (
     <div className="app-wrapper">
@@ -308,6 +355,7 @@ export default function CapturaDatosPersonales() {
           <a href="#datos">Datos personales</a>
           <a href="#familiares">Familiares</a>
           <a href="#resumen">Resumen</a>
+          <a href="#afiliados">Afiliados ({afiliados.length})</a>
         </nav>
       </header>
 
@@ -320,7 +368,6 @@ export default function CapturaDatosPersonales() {
           </p>
 
           <div className="form-grid">
-            {/* Datos principales */}
             <div className="field">
               <label htmlFor="apellido-nombre">Apellido y nombre *</label>
               <input
@@ -658,14 +705,14 @@ export default function CapturaDatosPersonales() {
           {/* Botones de acción */}
           <div className="button-group">
             <button
+              type="button"
               className="btn btn-primary"
               onClick={manejarGuardar}
               disabled={guardando}
             >
-              {guardando ? 'Guardando...' : `Guardar ficha ${fichaNumero ?? ''}`}
-            </button>
-            <button className="btn btn-secondary">
-              Continuar a salud
+              {guardando
+                ? 'Guardando...'
+                : `Guardar solicitud ${fichaAsignadaDb ? `#${fichaAsignadaDb}` : fichaNumero ?? ''}`}
             </button>
           </div>
 
@@ -682,13 +729,10 @@ export default function CapturaDatosPersonales() {
 
           {/* Ficha generada */}
           <div className="ficha-badge">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
-              <path d="M8 2a1 1 0 0 1 1 1v1.586l1.414-1.414A1 1 0 0 1 10.914 4L11 5.586l-1.414-1.414A1 1 0 0 1 9.586 4v1.586a1 1 0 0 1-1-1H8zm2 5.586L10 10.414l1.414-1.414a1 1 0 0 1 1.414 1.414L11 10.414l1.414-1.414a1 1 0 0 1 1.414 1.414l-1.414 1.414a1 1 0 0 1-1.414 0L12 11.414V14a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V10zm-2 3a1 1 0 0 1 1 1v1.586l1.414-1.414a1 1 0 0 1 1.414 1.414L13 12.414l1.414-1.414a1 1 0 0 1 1.414 1.414l-1.414 1.414a1 1 0 0 1-1.414 0L14 15.414v1.586a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V14.414l-1.414 1.414a1 1 0 0 1-1.414-1.414L12.586 16H11a1 1 0 0 1-1-1V12z" />
-            </svg>
-            {fichaNumero && expedienteNumero ? (
-              <>
-                Ficha {fichaNumero} · Expediente {expedienteNumero}
-              </>
+            {fichaAsignadaDb ? (
+              <>Ficha N.º #{fichaAsignadaDb} · Expediente {expedienteNumero ?? '—'}</>
+            ) : fichaNumero && expedienteNumero ? (
+              <>Ficha {fichaNumero} · Expediente {expedienteNumero}</>
             ) : (
               'Cargando ficha...'
             )}
@@ -762,6 +806,7 @@ export default function CapturaDatosPersonales() {
                   />
                 </div>
                 <button
+                  type="button"
                   className="remove-btn"
                   onClick={() => quitarFamiliar(f.id)}
                   aria-label={`Quitar familiar ${f.apellidoNombre || 'sin nombre'}`}
@@ -772,7 +817,7 @@ export default function CapturaDatosPersonales() {
             ))}
           </div>
 
-          <button className="add-row" onClick={agregarFamiliar}>
+          <button type="button" className="add-row" onClick={agregarFamiliar}>
             + Agregar familiar
           </button>
 
@@ -795,7 +840,9 @@ export default function CapturaDatosPersonales() {
             <div className="field">
               <label>Ficha</label>
               <div className="ficha-badge">
-                <span className="badge-number">{fichaNumero ?? 'Cargando'}</span>
+                <span className="badge-number">
+                  {fichaAsignadaDb ? `#${fichaAsignadaDb}` : fichaNumero ?? 'Cargando'}
+                </span>
               </div>
             </div>
             <div className="field">
@@ -813,6 +860,70 @@ export default function CapturaDatosPersonales() {
               <div className="input">{apellidoNombre || '—'}</div>
             </div>
           </div>
+        </div>
+
+        {/* Listado de afiliados para el responsable */}
+        <div className="section-card" id="afiliados">
+          <h2>Afiliados registrados</h2>
+          <p className="subtitle">
+            Consulta rápida de fichas cargadas con número asignado automáticamente.
+          </p>
+
+          <div className="form-grid" style={{ marginBottom: '1rem' }}>
+            <div className="field">
+              <label htmlFor="buscar-afiliado">Buscar por ficha, nombre, DNI o teléfono</label>
+              <input
+                id="buscar-afiliado"
+                className="input"
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                placeholder="Ej: 1, Pérez, 30123456..."
+              />
+            </div>
+            <div className="field" style={{ alignSelf: 'end' }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={cargarAfiliados}
+                disabled={cargandoLista}
+              >
+                {cargandoLista ? 'Actualizando...' : 'Actualizar lista'}
+              </button>
+            </div>
+          </div>
+
+          {afiliadosFiltrados.length === 0 ? (
+            <p className="subtitle">
+              {cargandoLista ? 'Cargando fichas...' : 'No hay afiliados registrados todavía.'}
+            </p>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: 'left', padding: '0.5rem' }}>Ficha</th>
+                    <th style={{ textAlign: 'left', padding: '0.5rem' }}>Apellido y nombre</th>
+                    <th style={{ textAlign: 'left', padding: '0.5rem' }}>DNI</th>
+                    <th style={{ textAlign: 'left', padding: '0.5rem' }}>Teléfono</th>
+                    <th style={{ textAlign: 'left', padding: '0.5rem' }}>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {afiliadosFiltrados.map((af) => (
+                    <tr key={af.id} style={{ borderTop: '1px solid rgba(148, 163, 184, 0.25)' }}>
+                      <td style={{ padding: '0.5rem', fontWeight: 700 }}>
+                        {af.numero_ficha ? `#${af.numero_ficha}` : '—'}
+                      </td>
+                      <td style={{ padding: '0.5rem' }}>{af.nombre}</td>
+                      <td style={{ padding: '0.5rem' }}>{af.dni}</td>
+                      <td style={{ padding: '0.5rem' }}>{af.telefono || '—'}</td>
+                      <td style={{ padding: '0.5rem' }}>{af.estado || 'ACTIVO'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </main>
     </div>
