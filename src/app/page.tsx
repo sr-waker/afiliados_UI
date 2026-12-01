@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { generarFichaNumero, generarExpedienteNumero } from '@/lib/ids';
 import { validarTitular, esDocumentoValido } from '@/lib/validators';
 import { supabase } from '@/lib/supabase';
@@ -339,6 +340,7 @@ export default function CapturaDatosPersonales() {
           OSCEARA_UI
         </div>
         <nav>
+          <Link href="/fichas" className="btn btn-secondary">Ver fichas creadas</Link>
           <a href="#datos">Datos personales</a>
           <a href="#familiares">Familiares</a>
           <a href="#resumen">Resumen</a>
